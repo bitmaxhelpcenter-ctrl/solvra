@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>Secure Gateway - Global AML</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap");
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --bg-primary: #f4f6f9; --bg-card: #ffffff; --text-primary: #0f172a;
+        --text-secondary: #64748b; --accent-blue: #2563eb; --border-color: #e2e8f0;
+        --accent-green: #16a34a;
+      }
+
+      html, body {
+        height: 100%; background: var(--bg-primary); font-family: "Inter", sans-serif;
+        color: var(--text-primary); display: flex; justify-content: center; align-items: flex-start;
+        min-height: 100vh;
+      }
+
+      .phone-frame { width: 100%; max-width: 420px; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+
+      /* HEADER */
+      .header { display: flex; align-items: center; justify-content: center; margin-bottom: 10px; flex-direction: column; gap: 4px; }
+      .header-title { font-size: 18px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.05em; text-transform: uppercase; }
+      .header-sub { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+      /* BALANCE CARD */
+      .balance-card {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 16px; padding: 20px; text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+      }
+      .balance-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; font-weight: 700; }
+      .balance-amount { font-size: 36px; font-weight: 800; color: var(--accent-blue); margin-bottom: 2px; }
+      .balance-crypto { font-size: 14px; color: var(--text-secondary); font-weight: 600; }
+
+      /* QR & WALLET CARD */
+      .payment-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); text-align: center; }
+      
+      /* QR Code Container */
+      .qr-container {
+        position: relative;
+        background: #ffffff; padding: 16px; border-radius: 16px; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+        display: flex; justify-content: center; align-items: center;
+        margin-bottom: 24px; border: 1px solid #f1f5f9;
+      }
+      .qr-box {
+        width: 220px; height: 220px;
+        display: flex; justify-content: center; align-items: center;
+      }
+      .qr-box canvas, .qr-box img {
+        width: 220px !important; height: 220px !important; object-fit: contain;
+        border-radius: 8px;
+      }
+      .qr-center-badge {
+        position: absolute;
+        width: 44px; height: 44px;
+        border-radius: 10px;
+        background: #ffffff;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        pointer-events: none;
+      }
+      .qr-center-badge span {
+        width: 36px; height: 36px;
+        border-radius: 8px;
+        background: #f7931a;
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 800;
+        display: flex; align-items: center; justify-content: center;
+        line-height: 1;
+      }
+
+      .wallet-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 10px; }
+      .address-row {
+        display: flex; align-items: center; background: #f8fafc; border: 1px solid var(--border-color);
+        border-radius: 8px; padding: 12px; margin-bottom: 16px;
+      }
+      .address-text { font-family: "Roboto Mono", monospace; font-size: 12px; color: var(--text-primary); word-break: break-all; flex: 1; font-weight: 600; text-align: center;}
+      
+      .copy-btn {
+        width: 100%; background: var(--accent-blue); color: white; border: none; border-radius: 8px;
+        padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.2s;
+      }
+      .copy-btn:hover { background: #1d4ed8; }
+
+      .warning-text { font-size: 11px; color: #dc2626; font-weight: 600; margin-top: 12px; }
+
+      /* ACTION BUTTON */
+      .btn-primary { 
+        width: 100%; background: var(--text-primary); color: white; border: none; 
+        border-radius: 8px; padding: 16px; font-size: 15px; font-weight: 700; 
+        cursor: pointer; text-decoration: none; display: flex; justify-content: center; align-items: center; gap: 8px; 
+        margin-top: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        transition: opacity 0.2s, transform 0.1s;
+      }
+      .btn-primary:hover { opacity: 0.94; }
+      .btn-primary:active { transform: scale(0.99); }
+
+      .footer-text { text-align: center; font-size: 10px; color: var(--text-secondary); margin-top: 10px; line-height: 1.5; }
+
+      /* POPUP MODAL */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        z-index: 1000;
+      }
+      .modal-backdrop.active {
+        display: flex;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 380px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+        animation: modalPop 0.2s ease-out;
+      }
+      @keyframes modalPop {
+        from { opacity: 0; transform: translateY(8px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .modal-icon {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: #eff6ff;
+        color: var(--accent-blue);
+        font-size: 22px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-title {
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+      }
+      .modal-message {
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+      }
+      .modal-status-box {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 11px;
+        color: var(--text-primary);
+        margin-bottom: 18px;
+        line-height: 1.5;
+      }
+      .modal-btn {
+        width: 100%;
+        background: var(--accent-blue);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 13px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .modal-btn:hover {
+        background: #1d4ed8;
+      }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  </head>
+  <body>
+    <div class="phone-frame">
+      
+      <div class="header">
+        <div class="header-title">Routing Gateway</div>
+        <div class="header-sub">Cross-Border Dispatch Protocol</div>
+      </div>
+
+      <!-- Main Balance Card -->
+      <div class="balance-card">
+        <div class="balance-label">Routing Fee Required</div>
+        <div class="balance-amount">€145.00</div>
+        <div class="balance-crypto">0.0025 BTC</div>
+      </div>
+
+      <!-- QR Code & Payment Card -->
+      <div class="payment-card">
+        
+        <!-- Dynamic Scannable QR Code -->
+        <div class="qr-container">
+          <div id="qrcode" class="qr-box" aria-label="Bitcoin QR Code"></div>
+          <div class="qr-center-badge"><span>₿</span></div>
+        </div>
+        
+        <div class="wallet-title">Official Routing Wallet (BTC)</div>
+        
+        <div class="address-row">
+          <div class="address-text" id="walletAddress">bc1qyyejwycy75lfey9caz3ewg2jm3pf8wgdv3alp0</div>
+        </div>
+
+        <button class="copy-btn" onclick="copyAddress()">Copy Wallet Address</button>
+        
+        <div class="warning-text">Send exactly 0.0025 BTC. Sending any other amount will result in routing failure.</div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="openPaymentModal()">
+        I Have Completed Routing Payment
+      </button>
+
+      <div class="footer-text">
+        Secured by Global AML Compliance Network.<br>
+        Gateway Session: Active
+      </div>
+
+    </div>
+
+    <!-- Payment Verification Pop-up Modal -->
+    <div id="paymentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModalOnBackdrop(event)">
+      <div class="modal-card">
+        <div class="modal-icon">⏳</div>
+        <div id="modalTitle" class="modal-title">Payment Under Verification</div>
+        <p class="modal-message">
+          Your routing payment notification has been logged. Our compliance system is currently confirming the transaction on the network, and the client will be notified via email once confirmation is complete.
+        </p>
+        <div class="modal-status-box">
+          <strong>Status:</strong> Pending Network Confirmation<br>
+          <strong>Notification:</strong> Email dispatch queued for client
+        </div>
+        <button type="button" class="modal-btn" onclick="closePaymentModal()">Okay, Got It</button>
+      </div>
+    </div>
+
+    <script>
+      (function renderQRCode() {
+        const address = document.getElementById("walletAddress").innerText.trim();
+        const container = document.getElementById("qrcode");
+        container.innerHTML = "";
+
+        if (typeof QRCode !== "undefined" && address) {
+          new QRCode(container, {
+            text: address,
+            width: 220,
+            height: 220,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            // High error correction ('H') allows a small center badge while remaining scannable
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+      })();
+
+      function openPaymentModal() {
+        document.getElementById("paymentModal").classList.add("active");
+      }
+
+      function closePaymentModal() {
+        document.getElementById("paymentModal").classList.remove("active");
+      }
+
+      function closeModalOnBackdrop(event) {
+        if (event.target.id === "paymentModal") {
+          closePaymentModal();
+        }
+      }
+
+      function copyAddress() {
+        const address = document.getElementById("walletAddress").innerText.trim();
+        const btn = document.querySelector(".copy-btn");
+
+        const showCopiedState = () => {
+          btn.innerText = "✓ Address Copied!";
+          btn.style.background = "#16a34a";
+          setTimeout(() => {
+            btn.innerText = "Copy Wallet Address";
+            btn.style.background = "#2563eb";
+          }, 2500);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(address).then(showCopiedState).catch(() => {
+            fallbackCopy(address, showCopiedState);
+          });
+        } else {
+          fallbackCopy(address, showCopiedState);
+        }
+      }
+
+      function fallbackCopy(text, callback) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        callback();
+      }
+    </script>
+  </body>
+</html>
