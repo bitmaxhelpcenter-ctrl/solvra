@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Solvra Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue:        #0071e3;
+            --blue-deep:   #005bb5;
+            --blue-vivid:  #3b9eff;
+            --blue-soft:   rgba(0, 113, 227, 0.10);
+            --green:       #22c55e;
+            --green-dark:  #15803d;
+            --red:         #ef4444;
+            --red-dark:    #dc2626;
+            --bg-canvas:   #eef2f8;
+            --surface:     rgba(255, 255, 255, 0.86);
+            --surface-hi:  rgba(255, 255, 255, 0.96);
+            --surface2:    rgba(244, 248, 255, 0.92);
+            --border-glass: rgba(255, 255, 255, 0.78);
+            --border:      rgba(15, 23, 42, 0.08);
+            --border2:     rgba(0, 113, 227, 0.24);
+            --text:        #1d1d1f;
+            --text2:       #515154;
+            --text3:       #86868b;
+            --rx:          24px;
+            --rl:          18px;
+            --rm:          14px;
+            --shadow-glass: 0 10px 28px rgba(15, 23, 42, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+            --shadow-hero:  0 18px 38px rgba(0, 113, 227, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(circle at 12% 4%,  rgba(120, 178, 255, 0.38) 0%, rgba(120, 178, 255, 0) 46%),
+                radial-gradient(circle at 92% 18%, rgba(165, 180, 252, 0.32) 0%, rgba(165, 180, 252, 0) 44%),
+                radial-gradient(circle at 50% 88%, rgba(186, 230, 253, 0.42) 0%, rgba(186, 230, 253, 0) 52%),
+                linear-gradient(180deg, #f3f6fb 0%, #e9eef6 55%, #e4ebf5 100%);
+            background-attachment: fixed;
+        }
+
+        .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; filter: blur(76px); }
+        .orb-1 { width: 280px; height: 280px; background: radial-gradient(circle, rgba(0, 113, 227, 0.14), transparent 70%); top: -90px; left: -90px; animation: orbDrift 15s ease-in-out infinite; }
+        .orb-2 { width: 230px; height: 230px; background: radial-gradient(circle, rgba(129, 140, 248, 0.14), transparent 70%); bottom: 4%; right: -60px; animation: orbDrift 15s ease-in-out infinite; animation-delay: -7s; }
+        @keyframes orbDrift { 0%,100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-20px) scale(1.04); } 75% { transform: translateY(14px) scale(0.98); } }
+
+        .container { width: 100%; max-width: 420px; min-height: 100vh; padding: 0 16px 52px; position: relative; z-index: 1; }
+
+        /* ── Header ── */
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 16px 14px; margin: 0 -16px 16px;
+            position: sticky; top: 0; z-index: 10;
+            background: rgba(238, 242, 248, 0.72);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+            animation: fadeDown .45s ease-out both;
+        }
+        .logo { display: inline-flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: -0.3px; }
+        .logo-icon { width: 30px; height: 30px; filter: drop-shadow(0 4px 10px rgba(0, 113, 227, 0.24)); }
+
+        .header-right { display: flex; align-items: center; gap: 8px; }
+        .live-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--surface); backdrop-filter: blur(14px);
+            border: 1px solid var(--border-glass); border-radius: 999px;
+            padding: 5px 11px; font-size: 11.5px; font-weight: 700; color: var(--green-dark);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; animation: livePulse 1.8s ease-in-out infinite; }
+        @keyframes livePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55); } 50% { box-shadow: 0 0 0 5px rgba(48, 209, 88, 0); } }
+
+        /* ── Welcome ── */
+        .welcome { margin-bottom: 16px; animation: fadeUp .45s .05s both; }
+        .welcome h1 { font-size: 26px; font-weight: 900; color: var(--text); letter-spacing: -0.6px; margin-bottom: 3px; }
+        .welcome p  { font-size: 13.5px; color: var(--text2); font-weight: 500; }
+
+        /* ── Balance Card ── */
+        .balance-card {
+            background: linear-gradient(135deg, #005bb5 0%, #0071e3 54%, #3b9eff 100%);
+            border-radius: var(--rx);
+            padding: 22px 20px 18px;
+            margin-bottom: 12px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: var(--shadow-hero);
+            animation: fadeUp .5s .08s both;
+        }
+        .balance-card::before {
+            content: ''; position: absolute; top: -64px; right: -46px;
+            width: 210px; height: 210px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 72%);
+            pointer-events: none;
+        }
+        .balance-card::after {
+            content: ''; position: absolute; top: 0; left: -65%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.11), transparent);
+            animation: sweep 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes sweep { 0% { left: -65%; } 20% { left: 115%; } 100% { left: 115%; } }
+
+        .balance-header {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.88);
+            margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px;
+            position: relative; z-index: 1;
+        }
+        .eye-btn {
+            background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.22);
+            cursor: pointer; padding: 6px; border-radius: 9px; color: #ffffff;
+            display: flex; align-items: center; transition: all .2s ease; backdrop-filter: blur(10px);
+        }
+        .eye-btn:hover { background: rgba(255, 255, 255, 0.28); transform: scale(1.05); }
+        .eye-btn:active { transform: scale(0.95); }
+
+        .balance-amount {
+            font-size: 40px; font-weight: 900; letter-spacing: -1.4px;
+            min-height: 46px; position: relative; z-index: 1; margin-bottom: 14px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .balance-meta { display: flex; align-items: flex-end; justify-content: space-between; position: relative; z-index: 1; }
+        .balance-change {
+            font-size: 12px; font-weight: 700; color: #ecfdf5;
+            display: inline-flex; align-items: center; gap: 4px;
+            background: rgba(16, 185, 129, 0.24); border: 1px solid rgba(167, 243, 208, 0.35);
+            padding: 4px 11px; border-radius: 999px; margin-bottom: 6px;
+        }
+        .balance-sub { font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.78); }
+        #balanceSparkline { width: 140px; height: 55px; }
+
+        /* ── Crypto Ticker Strip ── */
+        .ticker-wrap { overflow: hidden; margin-bottom: 14px; position: relative; animation: fadeUp .5s .12s both; }
+        .ticker-wrap::before, .ticker-wrap::after { content: ''; position: absolute; top: 0; bottom: 0; width: 20px; z-index: 2; pointer-events: none; }
+        .ticker-wrap::before { left: 0; background: linear-gradient(90deg, var(--bg-canvas), transparent); }
+        .ticker-wrap::after  { right: 0; background: linear-gradient(-90deg, var(--bg-canvas), transparent); }
+        .ticker-track { display: flex; gap: 7px; animation: tickerScroll 32s linear infinite; width: max-content; }
+        .ticker-track:hover { animation-play-state: paused; }
+        @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .ticker-item {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: var(--surface); backdrop-filter: blur(14px);
+            border: 1px solid var(--border-glass); border-radius: 12px;
+            padding: 7px 12px; white-space: nowrap; flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        .ti-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+        .ti-name { font-size: 11.5px; font-weight: 700; color: var(--text2); }
+        .ti-price { font-size: 11.5px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+        .ti-chg { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
+        .ti-up { color: var(--green-dark); background: rgba(22, 163, 74, 0.12); }
+        .ti-dn { color: var(--red-dark); background: rgba(220, 38, 38, 0.12); }
+
+        /* ── Action Buttons ── */
+        .actions { display: flex; gap: 10px; margin-bottom: 20px; animation: fadeUp .5s .16s both; }
+        .action-btn {
+            flex: 1; background: var(--surface); backdrop-filter: saturate(180%) blur(20px);
+            border: 1px solid var(--border-glass); border-radius: var(--rl);
+            padding: 16px 8px 14px; display: flex; flex-direction: column; align-items: center; gap: 9px;
+            cursor: pointer; transition: all .22s cubic-bezier(.4, 0, .2, 1);
+            box-shadow: var(--shadow-glass); text-decoration: none;
+        }
+        .action-btn:hover { transform: translateY(-3px); background: var(--surface-hi); border-color: var(--border2); box-shadow: 0 14px 28px rgba(0, 113, 227, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1); }
+        .action-btn:active { transform: translateY(-1px) scale(0.97); }
+
+        .action-icon { width: 48px; height: 48px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: all .25s ease; }
+        .action-btn:nth-child(1) .action-icon { background: rgba(34, 197, 94, 0.14); color: var(--green-dark); }
+        .action-btn:nth-child(2) .action-icon { background: rgba(249, 115, 22, 0.14); color: #c2410c; }
+        .action-btn:nth-child(3) .action-icon { background: var(--blue-soft); color: var(--blue); }
+        .action-btn:nth-child(1):hover .action-icon { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; }
+        .action-btn:nth-child(2):hover .action-icon { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+        .action-btn:nth-child(3):hover .action-icon { background: linear-gradient(135deg, var(--blue), var(--blue-vivid)); color: #fff; }
+        .action-label { font-size: 12px; font-weight: 700; color: var(--text2); transition: color .2s; }
+        .action-btn:hover .action-label { color: var(--blue); }
+
+        /* ── Market Section ── */
+        .market-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; animation: fadeUp .5s .2s both; }
+        .market-head h2 { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+        .view-all { font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-glass); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+
+        .filter-tabs { display: flex; gap: 6px; margin-bottom: 12px; animation: fadeUp .5s .22s both; }
+        .ftab {
+            padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: all .2s; border: 1px solid var(--border-glass);
+            background: var(--surface); color: var(--text2); user-select: none;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .ftab:hover { background: var(--surface-hi); color: var(--text); }
+        .ftab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(0, 113, 227, 0.25); }
+
+        .rates-container { display: flex; flex-direction: column; gap: 8px; animation: fadeUp .5s .25s both; }
+        .rate-item {
+            display: flex; align-items: center; padding: 12px 13px;
+            background: var(--surface); backdrop-filter: saturate(180%) blur(20px);
+            border-radius: var(--rl); transition: all .22s cubic-bezier(.4, 0, .2, 1);
+            box-shadow: var(--shadow-glass); cursor: pointer;
+            border: 1px solid var(--border-glass); position: relative; overflow: hidden;
+        }
+        .rate-item::after { content: ''; position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .15s; }
+        .rate-item.flash-up::after { background: rgba(34, 197, 94, 0.08); opacity: 1; }
+        .rate-item.flash-dn::after { background: rgba(239, 68, 68, 0.08); opacity: 1; }
+        .rate-item:hover { transform: translateX(3px); background: var(--surface-hi); border-color: var(--border2); }
+
+        .coin-rank { font-size: 10px; font-weight: 800; color: var(--text3); width: 20px; text-align: center; margin-right: 6px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+        .coin-icon { width: 40px; height: 40px; border-radius: 13px; margin-right: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }
+        .coin-info { flex: 1; min-width: 0; }
+        .coin-name { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.1px; }
+        .coin-ticker { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.4px; margin-top: 1px; }
+
+        .vol-bar-wrap { width: 34px; margin-right: 9px; flex-shrink: 0; }
+        .vol-label { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+        .vol-track { height: 4px; background: rgba(15, 23, 42, 0.08); border-radius: 999px; overflow: hidden; }
+        .vol-fill { height: 100%; border-radius: 999px; transition: width .6s ease; }
+
+        .mini-chart { width: 62px; height: 32px; margin-right: 10px; flex-shrink: 0; }
+        .rate-value { text-align: right; flex-shrink: 0; }
+        .rate-price { font-size: 13.5px; font-weight: 800; color: var(--text); letter-spacing: -0.25px; font-variant-numeric: tabular-nums; }
+        .rate-change { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; display: inline-block; margin-top: 3px; }
+        .positive { color: var(--green-dark); background: rgba(22, 163, 74, 0.12); }
+        .negative { color: var(--red-dark); background: rgba(220, 38, 38, 0.12); }
+
+        .logout-btn {
+            margin-top: 22px; width: 100%; padding: 14px;
+            background: var(--surface); backdrop-filter: blur(16px);
+            color: var(--red-dark); border: 1px solid rgba(239, 68, 68, 0.24);
+            border-radius: var(--rm); font-weight: 700; font-size: 14px; cursor: pointer;
+            transition: all .22s ease; box-shadow: var(--shadow-glass);
+        }
+        .logout-btn:hover { background: rgba(254, 242, 242, 0.96); border-color: rgba(239, 68, 68, 0.42); transform: translateY(-1px); }
+        .logout-btn:active { transform: scale(0.98); }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        #greeting { transition: all .3s ease; }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="container">
+        <div class="header">
+            <a href="/" class="logo">
+                <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 2L4 9v14l12 7 12-7V9L16 2z" stroke="#0071e3" stroke-width="2.2" fill="none"/>
+                    <path d="M16 8v16M10 12l6-4 6 4" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Solvra
+            </a>
+            <div class="header-right">
+                <div class="live-pill"><div class="live-dot"></div>Live</div>
+            </div>
+        </div>
+
+        <div class="welcome">
+            <h1>Dashboard</h1>
+            <p id="greeting">Connecting to backend... ⌛</p>
+        </div>
+
+        <div class="balance-card">
+            <div class="balance-header">
+                Total Balance
+                <button class="eye-btn" id="eyeBtn" aria-label="Toggle balance visibility">
+                    <svg id="eyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg id="eyeClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+            </div>
+            <div class="balance-amount" id="balanceAmount">$0.00</div>
+            <div class="balance-meta">
+                <div class="balance-left">
+                    <div class="balance-change" id="balanceChange">-26.04% (Dec)</div>
+                    <div class="balance-sub">Updated Dec 21, 2026</div>
+                </div>
+                <svg id="balanceSparkline" viewBox="0 0 140 55" preserveAspectRatio="none"></svg>
+            </div>
+        </div>
+
+        <div class="ticker-wrap">
+            <div class="ticker-track" id="tickerTrack"></div>
+        </div>
+
+        <div class="actions">
+            <a href="deposit.html" class="action-btn">
+                <div class="action-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+                <span class="action-label">Deposit</span>
+            </a>
+            <a href="withdraw.html" class="action-btn">
+                <div class="action-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+                <span class="action-label">Withdraw</span>
+            </a>
+            <a href="rate.html" class="action-btn">
+                <div class="action-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg></div>
+                <span class="action-label">Gas Wallet</span>
+            </a>
+        </div>
+
+        <div class="market-head">
+            <h2>Markets</h2>
+            <a href="#" class="view-all">View all →</a>
+        </div>
+
+        <div class="filter-tabs">
+            <div class="ftab active" data-filter="all">All</div>
+            <div class="ftab" data-filter="gainers">🚀 Gainers</div>
+            <div class="ftab" data-filter="losers">📉 Losers</div>
+        </div>
+
+        <div class="rates-container" id="ratesList"></div>
+
+        <button class="logout-btn" onclick="handleLogout()">Logout Account</button>
+    </div>
+
+    <script>
+        // =====================================================
+        // BACKEND CODE — UNTOUCHED
+        // =====================================================
+        const supabaseUrl = 'https://catyifsdiesojvcpsldm.supabase.co';
+        const supabaseKey = 'sb_publishable_nbjquhB25jTJ9-dgI-LAcg_fc2k4wzg';
+        const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        async function checkUser() {
+            const { data: { session } } = await _supabase.auth.getSession();
+            if (!session) { window.location.href = 'signin.html'; return; }
+            const user = session.user;
+            const name = user.user_metadata.full_name || user.email;
+            document.getElementById('greeting').textContent = `Welcome back, ${name.split(' ')[0]} 👋`;
+            const { data: profile, error } = await _supabase
+                .from('profiles').select('balance').eq('id', user.id).single();
+            let realBalance = 0;
+            if (profile) realBalance = profile.balance;
+            renderDashboard(realBalance);
+        }
+
+        async function handleLogout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+
+        function renderDashboard(userBalance) {
+            const balanceAmountEl = document.getElementById('balanceAmount');
+            const balanceChangeEl = document.getElementById('balanceChange');
+            const realBalanceText = '$' + userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            balanceAmountEl.textContent = realBalanceText;
+            balanceChangeEl.textContent = `-26.04% (Dec)`;
+
+            const rates = [
+                { name:"US Dollar",      ticker:"USD",  icon:"$", price:1.00,      change:0.00,   color:"#22c55e", rank:null, vol:0.30 },
+                { name:"British Pound",  ticker:"GBP",  icon:"£", price:1.28,      change:-1.85,  color:"#0071e3", rank:null, vol:0.22 },
+                { name:"Bitcoin",        ticker:"BTC",  icon:"₿", price:44727.30,  change:-26.04, color:"#f7931a", rank:1,    vol:1.00 },
+                { name:"Ethereum",       ticker:"ETH",  icon:"◆", price:1474.92,   change:-11.32, color:"#6366f1", rank:2,    vol:0.74 },
+                { name:"Tether",         ticker:"USDT", icon:"₮", price:1.00,      change:0.01,   color:"#26a17b", rank:3,    vol:0.85 },
+                { name:"Solana",         ticker:"SOL",  icon:"S", price:142.85,    change:4.32,   color:"#14f195", rank:5,    vol:0.48 },
+                { name:"Cardano",        ticker:"ADA",  icon:"A", price:0.48,      change:-1.24,  color:"#0033ad", rank:8,    vol:0.22 },
+                { name:"XRP",            ticker:"XRP",  icon:"X", price:0.94,      change:-1.30,  color:"#23292f", rank:6,    vol:0.41 },
+                { name:"Polkadot",       ticker:"DOT",  icon:"D", price:7.24,      change:-0.85,  color:"#e6007a", rank:14,   vol:0.18 },
+                { name:"Chainlink",      ticker:"LINK", icon:"L", price:14.67,     change:5.41,   color:"#375bd2", rank:12,   vol:0.27 }
+            ];
+
+            document.getElementById('eyeBtn').onclick = function() {
+                const amount = document.getElementById('balanceAmount');
+                if (amount.textContent === '•••••••') {
+                    amount.textContent = realBalanceText;
+                    document.getElementById('eyeOpen').style.display = 'block';
+                    document.getElementById('eyeClosed').style.display = 'none';
+                } else {
+                    amount.textContent = '•••••••';
+                    document.getElementById('eyeOpen').style.display = 'none';
+                    document.getElementById('eyeClosed').style.display = 'block';
+                }
+            };
+
+            window._ratesData = rates;
+            renderRates(rates);
+            buildTicker(rates);
+            drawBalanceSparkline();
+        }
+
+        checkUser();
+
+        function seededRand(seed) {
+            let s = seed;
+            return function() {
+                s = (s * 1664525 + 1013904223) & 0xffffffff;
+                return (s >>> 0) / 0xffffffff;
+            };
+        }
+
+        function genSparklinePath(isPositive, seed, w, h) {
+            const rand = seededRand(seed);
+            const pts = 16;
+            const xStep = w / (pts - 1);
+            const trend = isPositive ? -(h * 0.38) / pts : (h * 0.38) / pts;
+            let y = isPositive ? h * 0.72 : h * 0.28;
+            const points = [];
+            for (let i = 0; i < pts; i++) {
+                const x = i * xStep;
+                const noise = (rand() - 0.48) * (h * 0.30);
+                y = Math.max(3, Math.min(h - 3, y + trend + noise));
+                points.push([x, y]);
+            }
+            const d = points.map((p, i) => (i === 0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`)).join(' ');
+            const area = d + ` L${w},${h} L0,${h} Z`;
+            const last = points[points.length - 1];
+            return { d, area, last };
+        }
+
+        function flashItem(el, isPositive) {
+            const cls = isPositive ? 'flash-up' : 'flash-dn';
+            el.classList.add(cls);
+            setTimeout(() => el.classList.remove(cls), 500);
+        }
+
+        function buildTicker(rates) {
+            const cryptos = rates.filter(r => r.rank !== null);
+            const track = document.getElementById('tickerTrack');
+            const makeItem = r => {
+                const up = r.change >= 0;
+                return `<div class="ticker-item">
+                    <div class="ti-dot" style="background:${r.color}"></div>
+                    <span class="ti-name">${r.ticker}</span>
+                    <span class="ti-price">$${r.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
+                    <span class="ti-chg ${up?'ti-up':'ti-dn'}">${up?'+':''}${r.change}%</span>
+                </div>`;
+            };
+            track.innerHTML = [...cryptos, ...cryptos].map(makeItem).join('');
+        }
+
+        function renderRates(rates) {
+            const container = document.getElementById('ratesList');
+            container.innerHTML = '';
+            rates.forEach((rate, index) => {
+                const isPositive = rate.change >= 0;
+                const changeClass = isPositive ? 'positive' : 'negative';
+                const changePrefix = isPositive ? '+' : '';
+                const color = isPositive ? '#22c55e' : '#ef4444';
+                const { d, area, last } = genSparklinePath(isPositive, index * 137 + 42, 64, 32);
+                const volPct = Math.round(rate.vol * 100);
+                const rankHtml = rate.rank ? `<div class="coin-rank">#${rate.rank}</div>` : `<div class="coin-rank" style="opacity:0">#</div>`;
+                const priceStr = rate.price >= 1000
+                    ? '$' + rate.price.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})
+                    : '$' + rate.price.toFixed(rate.price < 1 ? 4 : 2);
+
+                const item = document.createElement('div');
+                item.className = 'rate-item';
+                item.style.cssText = `animation:fadeUp 0.45s ease-out ${0.05 * index}s both;opacity:0`;
+                item.innerHTML = `
+                    ${rankHtml}
+                    <div class="coin-icon" style="background:${rate.color}">${rate.icon}</div>
+                    <div class="coin-info">
+                        <div class="coin-name">${rate.name}</div>
+                        <div class="coin-ticker">${rate.ticker}</div>
+                    </div>
+                    <div class="vol-bar-wrap">
+                        <div class="vol-label">Vol</div>
+                        <div class="vol-track"><div class="vol-fill" style="width:0%;background:${color}" data-pct="${volPct}"></div></div>
+                    </div>
+                    <svg class="mini-chart" viewBox="0 0 64 32" preserveAspectRatio="none">
+                        <defs><linearGradient id="sg${index}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".18"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+                        <path d="${area}" fill="url(#sg${index})"/>
+                        <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.5" fill="${color}"/>
+                    </svg>
+                    <div class="rate-value">
+                        <div class="rate-price">${priceStr}</div>
+                        <div class="rate-change ${changeClass}">${changePrefix}${rate.change}%</div>
+                    </div>`;
+
+                container.appendChild(item);
+
+                setTimeout(() => {
+                    const fill = item.querySelector('.vol-fill');
+                    if (fill) fill.style.width = fill.dataset.pct + '%';
+                    flashItem(item, isPositive);
+                }, 80 + index * 50);
+            });
+        }
+
+        function drawBalanceSparkline() {
+            const svg = document.getElementById('balanceSparkline');
+            const w = 140, h = 55;
+            const { d, area, last } = genSparklinePath(false, 999, w, h);
+            svg.innerHTML = `
+                <defs>
+                    <linearGradient id="bsg" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity=".30"/>
+                        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                <path d="${area}" fill="url(#bsg)"/>
+                <path d="${d}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="#ffffff"/>
+                <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="7.5" fill="rgba(255,255,255,.26)"/>`;
+        }
+
+        document.querySelectorAll('.ftab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const f = tab.dataset.filter;
+                if (!window._ratesData) return;
+                let filtered = window._ratesData;
+                if (f === 'gainers') filtered = window._ratesData.filter(r => r.change > 0).sort((a,b) => b.change - a.change);
+                if (f === 'losers')  filtered = window._ratesData.filter(r => r.change < 0).sort((a,b) => a.change - b.change);
+                renderRates(filtered);
+            });
+        });
+    </script>
+</body>
+</html>
