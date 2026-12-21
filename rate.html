@@ -19,42 +19,65 @@
       }
 
       :root {
-        --bg-page: #f5f8fc;
-        --bg-card: #ffffff;
-        --bg-subtle: #eef2f8;
-        --blue-primary: #2563eb;
-        --blue-deep: #1d4ed8;
-        --blue-vivid: #3b82f6;
-        --blue-soft: #eff6ff;
-        --text-primary: #0f172a;
-        --text-secondary: #475569;
-        --text-muted: #94a3b8;
-        --border-color: #e2e8f0;
-        --green-dot: #10b981;
-        --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
-        --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
-        --shadow-hero: 0 14px 30px rgba(37, 99, 235, 0.24);
+        --bg-canvas: #eef2f8;
+        --bg-card: rgba(255, 255, 255, 0.84);
+        --bg-card-solid: #ffffff;
+        --bg-subtle: rgba(15, 23, 42, 0.045);
+        --blue-primary: #0071e3;
+        --blue-deep: #005bb5;
+        --blue-vivid: #2b8cff;
+        --blue-soft: rgba(0, 113, 227, 0.1);
+        --text-primary: #1d1d1f;
+        --text-secondary: #515154;
+        --text-muted: #86868b;
+        --border-glass: rgba(255, 255, 255, 0.72);
+        --border-hairline: rgba(15, 23, 42, 0.08);
+        --green-dot: #30d158;
+        --shadow-glass:
+          0 10px 28px rgba(15, 23, 42, 0.055),
+          inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        --shadow-hero:
+          0 18px 36px rgba(0, 113, 227, 0.24),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35);
       }
 
       html,
       body {
-        height: 100%;
-        background: var(--bg-page);
+        min-height: 100%;
         font-family:
-          "Inter",
           -apple-system,
           BlinkMacSystemFont,
+          "SF Pro Display",
+          "Inter",
           sans-serif;
         color: var(--text-primary);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(
+            circle at 12% 4%,
+            rgba(120, 178, 255, 0.38) 0%,
+            rgba(120, 178, 255, 0) 46%
+          ),
+          radial-gradient(
+            circle at 92% 18%,
+            rgba(165, 180, 252, 0.32) 0%,
+            rgba(165, 180, 252, 0) 44%
+          ),
+          radial-gradient(
+            circle at 50% 88%,
+            rgba(186, 230, 253, 0.42) 0%,
+            rgba(186, 230, 253, 0) 52%
+          ),
+          linear-gradient(180deg, #f3f6fb 0%, #e9eef6 55%, #e4ebf5 100%);
+        background-attachment: fixed;
       }
 
       body {
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        min-height: 100vh;
       }
 
       .app-frame {
@@ -64,7 +87,7 @@
         padding: 0 0 36px;
         display: flex;
         flex-direction: column;
-        animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
       @keyframes fadeUp {
@@ -83,37 +106,42 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 22px 18px 14px;
-        background: var(--bg-page);
+        padding: 20px 18px 14px;
         position: sticky;
         top: 0;
         z-index: 10;
+        background: rgba(238, 242, 248, 0.72);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.05);
       }
 
       .btn-back {
         width: 40px;
         height: 40px;
-        border-radius: 12px;
+        border-radius: 13px;
         background: var(--bg-card);
-        border: 1px solid var(--border-color);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-glass);
+        box-shadow:
+          0 4px 12px rgba(15, 23, 42, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        box-shadow: var(--shadow-sm);
         transition:
-          background 0.15s,
-          border-color 0.15s,
-          transform 0.15s;
+          transform 0.15s ease,
+          background 0.15s ease;
       }
 
       .btn-back:hover {
-        background: var(--bg-subtle);
-        border-color: #cbd5e1;
+        background: var(--bg-card-solid);
       }
 
       .btn-back:active {
-        transform: scale(0.96);
+        transform: scale(0.95);
       }
 
       .btn-back svg {
@@ -125,7 +153,7 @@
       .header-title {
         font-size: 13px;
         font-weight: 700;
-        letter-spacing: 0.09em;
+        letter-spacing: 0.08em;
         color: var(--text-primary);
         text-transform: uppercase;
       }
@@ -135,13 +163,17 @@
         align-items: center;
         gap: 6px;
         background: var(--bg-card);
-        border: 1px solid var(--border-color);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-glass);
         border-radius: 999px;
         padding: 6px 12px;
         font-size: 12px;
         font-weight: 600;
         color: var(--text-secondary);
-        box-shadow: var(--shadow-sm);
+        box-shadow:
+          0 4px 12px rgba(15, 23, 42, 0.05),
+          inset 0 1px 0 rgba(255, 255, 255, 0.85);
       }
 
       .status-dot {
@@ -149,29 +181,29 @@
         height: 7px;
         border-radius: 50%;
         background: var(--green-dot);
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.2);
       }
 
       /* ─── CONTENT ─────────────────────────────────────────────── */
       .content {
-        padding: 6px 16px 0;
+        padding: 12px 16px 0;
         display: flex;
         flex-direction: column;
         gap: 12px;
       }
 
-      /* ─── HERO BALANCE CARD (Reference-inspired Blue Gradient) ── */
+      /* ─── HERO BALANCE CARD ───────────────────────────────────── */
       .hero-card {
         position: relative;
         overflow: hidden;
         background: linear-gradient(
           135deg,
-          #1d4ed8 0%,
-          #2563eb 52%,
-          #3b82f6 100%
+          #005bb5 0%,
+          #0071e3 54%,
+          #3b9eff 100%
         );
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 24px;
         padding: 22px 20px;
         color: #ffffff;
         box-shadow: var(--shadow-hero);
@@ -180,14 +212,14 @@
       .hero-card::before {
         content: "";
         position: absolute;
-        top: -55px;
-        right: -45px;
-        width: 190px;
-        height: 190px;
+        top: -64px;
+        right: -46px;
+        width: 210px;
+        height: 210px;
         border-radius: 50%;
         background: radial-gradient(
           circle,
-          rgba(255, 255, 255, 0.22) 0%,
+          rgba(255, 255, 255, 0.26) 0%,
           rgba(255, 255, 255, 0) 72%
         );
         pointer-events: none;
@@ -199,7 +231,7 @@
         bottom: 14px;
         width: 148px;
         height: 64px;
-        opacity: 0.45;
+        opacity: 0.5;
         pointer-events: none;
       }
 
@@ -220,7 +252,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(255, 255, 255, 0.94);
       }
 
       .hero-label svg {
@@ -248,7 +280,7 @@
         gap: 8px;
         font-size: 13px;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(255, 255, 255, 0.94);
       }
 
       .hero-status-dot {
@@ -265,22 +297,26 @@
         justify-content: space-between;
         gap: 14px;
         background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 18px;
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 20px;
         padding: 15px 18px;
         text-decoration: none;
         color: inherit;
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-glass);
         transition:
           transform 0.16s ease,
-          border-color 0.16s ease,
+          background 0.16s ease,
           box-shadow 0.16s ease;
       }
 
       .deposit-card:hover {
         transform: translateY(-1px);
-        border-color: #93c5fd;
-        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.1);
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow:
+          0 14px 30px rgba(0, 113, 227, 0.11),
+          inset 0 1px 0 rgba(255, 255, 255, 1);
       }
 
       .deposit-card:active {
@@ -296,13 +332,13 @@
       .deposit-icon {
         width: 44px;
         height: 44px;
-        border-radius: 13px;
-        background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0071e3 0%, #3b9eff 100%);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+        box-shadow: 0 8px 16px rgba(0, 113, 227, 0.25);
       }
 
       .deposit-icon svg {
@@ -326,7 +362,7 @@
       .deposit-arrow {
         width: 34px;
         height: 34px;
-        border-radius: 10px;
+        border-radius: 11px;
         background: var(--blue-soft);
         display: flex;
         align-items: center;
@@ -349,10 +385,12 @@
 
       .metric-card {
         background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 16px;
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 18px;
         padding: 16px;
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-glass);
       }
 
       .metric-top {
@@ -365,7 +403,7 @@
       .metric-icon {
         width: 32px;
         height: 32px;
-        border-radius: 9px;
+        border-radius: 10px;
         background: var(--blue-soft);
         display: flex;
         align-items: center;
@@ -412,21 +450,23 @@
         font-weight: 600;
         color: var(--blue-primary);
         background: var(--blue-soft);
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
       }
 
       .empty-state {
         background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 18px;
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 20px;
         padding: 34px 20px;
         text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 10px;
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-glass);
       }
 
       .empty-icon {
